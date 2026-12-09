@@ -4,14 +4,13 @@ const form = document.getElementById("form-gasto");
 const tbody = document.querySelector("#tabela-gastos tbody");
 const btnRegistrar = document.getElementById("btn-registrar");
 const btnGraficos = document.getElementById("btn-graficos");
+const btnTema = document.getElementById("btn-tema");
 const abaRegistrar = document.getElementById("aba-registrar");
 const abaGraficos = document.getElementById("aba-graficos");
 const cardTotal = document.getElementById("card-total");
 
 let graficoCategoria = null;
 let graficoMensal = null;
-
-Chart.defaults.color = "#94A3B8";
 
 
 function formatarReais(valor) {
@@ -33,6 +32,21 @@ function definirDataHoje() {
   const dia = String(hoje.getDate()).padStart(2, "0");
   document.getElementById("data").value = `${ano}-${mes}-${dia}`;
 }
+
+
+function aplicarTema(tema) {
+  document.documentElement.dataset.tema = tema;
+  btnTema.textContent = tema === "claro" ? "Modo escuro" : "Modo claro";
+  localStorage.setItem("tema", tema);
+  if (!abaGraficos.hidden) {
+    carregarResumo();
+  }
+}
+
+btnTema.addEventListener("click", () => {
+  const atual = document.documentElement.dataset.tema;
+  aplicarTema(atual === "claro" ? "escuro" : "claro");
+});
 
 
 function mostrarAba(nome) {
@@ -122,6 +136,11 @@ async function carregarResumo() {
 
   cardTotal.textContent = "Total gasto: " + formatarReais(resumo.total);
 
+  const estilo = getComputedStyle(document.documentElement);
+  Chart.defaults.color = estilo.getPropertyValue("--texto-suave").trim();
+  Chart.defaults.borderColor = estilo.getPropertyValue("--borda").trim();
+  const corLinha = estilo.getPropertyValue("--primaria").trim();
+
   if (graficoCategoria) {
     graficoCategoria.destroy();
   }
@@ -144,7 +163,10 @@ async function carregarResumo() {
         },
       ],
     },
-    options: { aspectRatio: 2 },
+    options: {
+      aspectRatio: 2.6,
+      plugins: { legend: { position: "right" } },
+    },
   });
 
   graficoMensal = new Chart(document.getElementById("grafico-mensal"), {
@@ -155,15 +177,21 @@ async function carregarResumo() {
         {
           label: "Gasto por mês (R$)",
           data: resumo.meses.valores,
-          borderColor: "#22D3EE",
+          borderColor: corLinha,
+          backgroundColor: corLinha,
+          pointRadius: 5,
           tension: 0.3,
         },
       ],
     },
-    options: { aspectRatio: 2 },
+    options: {
+      aspectRatio: 2.6,
+      scales: { y: { beginAtZero: true } },
+    },
   });
 }
 
 
+aplicarTema(localStorage.getItem("tema") || "escuro");
 definirDataHoje();
 carregarTabela();

@@ -10,8 +10,24 @@
   --borda: #334155;
   --primaria: #22D3EE;
   --sucesso: #34D399;
+  --perigo: #F87171;
   --texto: #E2E8F0;
   --texto-suave: #94A3B8;
+  --texto-botao: #0F172A;
+  --hover: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-tema="claro"] {
+  --fundo: #F4F6FB;
+  --card: #FFFFFF;
+  --borda: #CBD5E1;
+  --primaria: #0E7490;
+  --sucesso: #047857;
+  --perigo: #DC2626;
+  --texto: #0F172A;
+  --texto-suave: #475569;
+  --texto-botao: #FFFFFF;
+  --hover: rgba(15, 23, 42, 0.05);
 }
 
 body {
@@ -45,6 +61,13 @@ body {
   font-size: 22px;
 }
 
+.topo-direita {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 nav {
   display: flex;
   gap: 8px;
@@ -66,7 +89,22 @@ nav button {
 
 nav button.ativo {
   background: var(--primaria);
-  color: var(--fundo);
+  color: var(--texto-botao);
+}
+
+#btn-tema {
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 9px 16px;
+  background: transparent;
+  color: var(--texto-suave);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#btn-tema:hover {
+  color: var(--texto);
 }
 
 #aba-registrar,
@@ -115,7 +153,7 @@ select:focus {
   border-radius: 10px;
   padding: 13px 26px;
   background: var(--sucesso);
-  color: var(--fundo);
+  color: var(--texto-botao);
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
@@ -149,13 +187,13 @@ td {
 }
 
 tbody tr:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--hover);
 }
 
 .btn-apagar {
   background: transparent;
   border: 0;
-  color: #F87171;
+  color: var(--perigo);
   cursor: pointer;
   font-size: 14px;
 }
