@@ -1,1 +1,70 @@
-<h1>Painel de Gastos funcionando</h1>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Gastos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+
+    <header class="topo">
+      <h1>Painel de Gastos</h1>
+      <nav>
+        <button id="btn-registrar" class="ativo">Registrar</button>
+        <button id="btn-graficos">Gráficos</button>
+      </nav>
+    </header>
+
+    <section id="aba-registrar">
+      <form id="form-gasto">
+        <label>Descrição
+          <input type="text" id="descricao" placeholder="Ex.: Mercado" required>
+        </label>
+        <label>Valor (R$)
+          <input type="number" id="valor" step="0.01" min="0.01" required>
+        </label>
+        <label>Categoria
+          <select id="categoria">
+            <option>Alimentação</option>
+            <option>Transporte</option>
+            <option>Moradia</option>
+            <option>Lazer</option>
+            <option>Saúde</option>
+            <option>Educação</option>
+            <option>Outros</option>
+          </select>
+        </label>
+        <label>Data
+          <input type="date" id="data" required>
+        </label>
+        <button type="submit">Adicionar</button>
+      </form>
+
+      <table id="tabela-gastos">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Valor</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="aba-graficos" hidden>
+      <div id="card-total"></div>
+      <canvas id="grafico-categoria"></canvas>
+      <canvas id="grafico-mensal"></canvas>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

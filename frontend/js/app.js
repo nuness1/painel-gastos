@@ -1,0 +1,169 @@
+const API = "/api/gastos";
+
+const form = document.getElementById("form-gasto");
+const tbody = document.querySelector("#tabela-gastos tbody");
+const btnRegistrar = document.getElementById("btn-registrar");
+const btnGraficos = document.getElementById("btn-graficos");
+const abaRegistrar = document.getElementById("aba-registrar");
+const abaGraficos = document.getElementById("aba-graficos");
+const cardTotal = document.getElementById("card-total");
+
+let graficoCategoria = null;
+let graficoMensal = null;
+
+Chart.defaults.color = "#94A3B8";
+
+
+function formatarReais(valor) {
+  return Number(valor).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}
+
+function formatarData(dataISO) {
+  const [ano, mes, dia] = String(dataISO).slice(0, 10).split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+function definirDataHoje() {
+  const hoje = new Date();
+  const ano = hoje.getFullYear();
+  const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoje.getDate()).padStart(2, "0");
+  document.getElementById("data").value = `${ano}-${mes}-${dia}`;
+}
+
+
+function mostrarAba(nome) {
+  const registrar = nome === "registrar";
+  abaRegistrar.hidden = !registrar;
+  abaGraficos.hidden = registrar;
+  btnRegistrar.classList.toggle("ativo", registrar);
+  btnGraficos.classList.toggle("ativo", !registrar);
+  if (!registrar) {
+    carregarResumo();
+  }
+}
+
+btnRegistrar.addEventListener("click", () => mostrarAba("registrar"));
+btnGraficos.addEventListener("click", () => mostrarAba("graficos"));
+
+
+function criarCelula(texto) {
+  const td = document.createElement("td");
+  td.textContent = texto;
+  return td;
+}
+
+async function carregarTabela() {
+  const resp = await fetch(API);
+  const gastos = await resp.json();
+
+  tbody.innerHTML = "";
+
+  [...gastos].reverse().forEach((g) => {
+    const tr = document.createElement("tr");
+    tr.appendChild(criarCelula(formatarData(g.data)));
+    tr.appendChild(criarCelula(g.descricao));
+    tr.appendChild(criarCelula(g.categoria));
+    tr.appendChild(criarCelula(formatarReais(g.valor)));
+
+    const tdApagar = document.createElement("td");
+    const btnApagar = document.createElement("button");
+    btnApagar.textContent = "Apagar";
+    btnApagar.className = "btn-apagar";
+    btnApagar.addEventListener("click", () => apagarGasto(g.id));
+    tdApagar.appendChild(btnApagar);
+    tr.appendChild(tdApagar);
+
+    tbody.appendChild(tr);
+  });
+}
+
+async function apagarGasto(id) {
+  if (!confirm("Apagar este gasto?")) {
+    return;
+  }
+  await fetch(`${API}/${id}`, { method: "DELETE" });
+  carregarTabela();
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const dados = {
+    descricao: document.getElementById("descricao").value,
+    valor: Number(document.getElementById("valor").value),
+    categoria: document.getElementById("categoria").value,
+    data: document.getElementById("data").value,
+  };
+
+  const resp = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados),
+  });
+
+  if (resp.ok) {
+    form.reset();
+    definirDataHoje();
+    carregarTabela();
+  } else {
+    const erro = await resp.json();
+    alert(erro.erro);
+  }
+});
+
+
+async function carregarResumo() {
+  const resp = await fetch("/api/resumo");
+  const resumo = await resp.json();
+
+  cardTotal.textContent = "Total gasto: " + formatarReais(resumo.total);
+
+  if (graficoCategoria) {
+    graficoCategoria.destroy();
+  }
+  if (graficoMensal) {
+    graficoMensal.destroy();
+  }
+
+  graficoCategoria = new Chart(document.getElementById("grafico-categoria"), {
+    type: "doughnut",
+    data: {
+      labels: resumo.categorias.labels,
+      datasets: [
+        {
+          data: resumo.categorias.valores,
+          backgroundColor: [
+            "#22D3EE", "#34D399", "#FBBF24", "#A78BFA",
+            "#F472B6", "#F87171", "#60A5FA",
+          ],
+          borderWidth: 0,
+        },
+      ],
+    },
+    options: { aspectRatio: 2 },
+  });
+
+  graficoMensal = new Chart(document.getElementById("grafico-mensal"), {
+    type: "line",
+    data: {
+      labels: resumo.meses.labels,
+      datasets: [
+        {
+          label: "Gasto por mês (R$)",
+          data: resumo.meses.valores,
+          borderColor: "#22D3EE",
+          tension: 0.3,
+        },
+      ],
+    },
+    options: { aspectRatio: 2 },
+  });
+}
+
+
+definirDataHoje();
+carregarTabela();

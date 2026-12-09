@@ -1,0 +1,191 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --fundo: #0F172A;
+  --card: #1E293B;
+  --borda: #334155;
+  --primaria: #22D3EE;
+  --sucesso: #34D399;
+  --texto: #E2E8F0;
+  --texto-suave: #94A3B8;
+}
+
+body {
+  font-family: Inter, Arial, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.topo h1 {
+  font-size: 22px;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  background: var(--card);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+nav button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 22px;
+  background: transparent;
+  color: var(--texto-suave);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+nav button.ativo {
+  background: var(--primaria);
+  color: var(--fundo);
+}
+
+#aba-registrar,
+#aba-graficos {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#form-gasto {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+input,
+select {
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--texto);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--primaria);
+}
+
+#form-gasto button {
+  border: 0;
+  border-radius: 10px;
+  padding: 13px 26px;
+  background: var(--sucesso);
+  color: var(--fundo);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#form-gasto button:hover {
+  filter: brightness(1.1);
+}
+
+#tabela-gastos {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+th {
+  text-align: left;
+  padding: 14px 16px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+td {
+  padding: 13px 16px;
+  border-top: 1px solid var(--borda);
+}
+
+tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.btn-apagar {
+  background: transparent;
+  border: 0;
+  color: #F87171;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-apagar:hover {
+  text-decoration: underline;
+}
+
+#card-total {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 18px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+canvas {
+  background: var(--card);
+  border-radius: 16px;
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .topo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  #tabela-gastos {
+    display: block;
+    overflow-x: auto;
+  }
+}
