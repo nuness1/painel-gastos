@@ -8,9 +8,11 @@ const btnTema = document.getElementById("btn-tema");
 const abaRegistrar = document.getElementById("aba-registrar");
 const abaGraficos = document.getElementById("aba-graficos");
 const cardTotal = document.getElementById("card-total");
+const toast = document.getElementById("toast");
 
 let graficoCategoria = null;
 let graficoMensal = null;
+let temporizadorToast = null;
 
 
 function formatarReais(valor) {
@@ -31,6 +33,15 @@ function definirDataHoje() {
   const mes = String(hoje.getMonth() + 1).padStart(2, "0");
   const dia = String(hoje.getDate()).padStart(2, "0");
   document.getElementById("data").value = `${ano}-${mes}-${dia}`;
+}
+
+function mostrarAviso(texto, tipo = "sucesso") {
+  toast.textContent = texto;
+  toast.className = `toast ${tipo} visivel`;
+  clearTimeout(temporizadorToast);
+  temporizadorToast = setTimeout(() => {
+    toast.classList.remove("visivel");
+  }, 3000);
 }
 
 
@@ -99,8 +110,13 @@ async function apagarGasto(id) {
   if (!confirm("Apagar este gasto?")) {
     return;
   }
-  await fetch(`${API}/${id}`, { method: "DELETE" });
-  carregarTabela();
+  try {
+    await fetch(`${API}/${id}`, { method: "DELETE" });
+    carregarTabela();
+    mostrarAviso("Gasto apagado.");
+  } catch (e) {
+    mostrarAviso("Não foi possível falar com o servidor.", "erro");
+  }
 }
 
 form.addEventListener("submit", async (e) => {
@@ -113,19 +129,24 @@ form.addEventListener("submit", async (e) => {
     data: document.getElementById("data").value,
   };
 
-  const resp = await fetch(API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(dados),
-  });
+  try {
+    const resp = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dados),
+    });
 
-  if (resp.ok) {
-    form.reset();
-    definirDataHoje();
-    carregarTabela();
-  } else {
-    const erro = await resp.json();
-    alert(erro.erro);
+    if (resp.ok) {
+      form.reset();
+      definirDataHoje();
+      carregarTabela();
+      mostrarAviso("Gasto adicionado!");
+    } else {
+      const erro = await resp.json();
+      mostrarAviso(erro.erro, "erro");
+    }
+  } catch (e) {
+    mostrarAviso("Não foi possível falar com o servidor.", "erro");
   }
 });
 

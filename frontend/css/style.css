@@ -40,6 +40,25 @@ body {
   display: none !important;
 }
 
+button {
+  transition: filter 0.2s, background 0.2s, color 0.2s, transform 0.1s;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .container {
   max-width: 960px;
   margin: 0 auto;
@@ -112,6 +131,7 @@ nav button.ativo {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  animation: aparecer 0.3s ease;
 }
 
 #form-gasto {
@@ -186,6 +206,10 @@ td {
   border-top: 1px solid var(--borda);
 }
 
+tbody tr {
+  animation: aparecer 0.3s ease;
+}
+
 tbody tr:hover {
   background: var(--hover);
 }
@@ -216,6 +240,32 @@ canvas {
   max-width: 100%;
 }
 
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  max-width: 320px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texto-botao);
+  background: var(--sucesso);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.toast.visivel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast.erro {
+  background: var(--perigo);
+}
+
 @media (max-width: 700px) {
   .topo {
     flex-direction: column;
@@ -225,5 +275,12 @@ canvas {
   #tabela-gastos {
     display: block;
     overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }
