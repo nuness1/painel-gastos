@@ -9,10 +9,17 @@ const abaRegistrar = document.getElementById("aba-registrar");
 const abaGraficos = document.getElementById("aba-graficos");
 const cardTotal = document.getElementById("card-total");
 const toast = document.getElementById("toast");
+const campoBusca = document.getElementById("busca");
+const filtroCategoria = document.getElementById("filtro-categoria");
+const filtroMes = document.getElementById("filtro-mes");
+const btnLimpar = document.getElementById("btn-limpar");
+const resumoFiltro = document.getElementById("resumo-filtro");
 
 let graficoCategoria = null;
 let graficoMensal = null;
 let temporizadorToast = null;
+let todosGastos = [];
+let ordem = { campo: "id", direcao: "desc" };
 
 
 function formatarReais(valor) {
@@ -83,11 +90,45 @@ function criarCelula(texto) {
 
 async function carregarTabela() {
   const resp = await fetch(API);
-  const gastos = await resp.json();
+  todosGastos = await resp.json();
+  renderizarTabela();
+}
+
+function renderizarTabela() {
+  const texto = campoBusca.value.trim().toLowerCase();
+  const categoria = filtroCategoria.value;
+  const mes = filtroMes.value;
+
+  const lista = todosGastos.filter((g) => {
+    const bateTexto = String(g.descricao).toLowerCase().includes(texto);
+    const bateCategoria = !categoria || g.categoria === categoria;
+    const bateMes = !mes || String(g.data).slice(0, 7) === mes;
+    return bateTexto && bateCategoria && bateMes;
+  });
+
+  const fator = ordem.direcao === "asc" ? 1 : -1;
+  lista.sort((a, b) => {
+    const va = a[ordem.campo];
+    const vb = b[ordem.campo];
+    if (typeof va === "string") {
+      return va.localeCompare(vb, "pt-BR") * fator;
+    }
+    return (va - vb) * fator;
+  });
+
+  document.querySelectorAll("th[data-campo]").forEach((th) => {
+    th.classList.remove("asc", "desc");
+    if (th.dataset.campo === ordem.campo) {
+      th.classList.add(ordem.direcao);
+    }
+  });
+
+  const total = lista.reduce((soma, g) => soma + Number(g.valor), 0);
+  resumoFiltro.textContent = `${lista.length} gasto(s) • ${formatarReais(total)}`;
 
   tbody.innerHTML = "";
 
-  [...gastos].reverse().forEach((g) => {
+  lista.forEach((g) => {
     const tr = document.createElement("tr");
     tr.appendChild(criarCelula(formatarData(g.data)));
     tr.appendChild(criarCelula(g.descricao));
@@ -105,6 +146,34 @@ async function carregarTabela() {
     tbody.appendChild(tr);
   });
 }
+
+document.querySelectorAll("#categoria option").forEach((op) => {
+  filtroCategoria.appendChild(new Option(op.textContent, op.textContent));
+});
+
+campoBusca.addEventListener("input", renderizarTabela);
+filtroCategoria.addEventListener("change", renderizarTabela);
+filtroMes.addEventListener("change", renderizarTabela);
+
+btnLimpar.addEventListener("click", () => {
+  campoBusca.value = "";
+  filtroCategoria.value = "";
+  filtroMes.value = "";
+  renderizarTabela();
+});
+
+document.querySelectorAll("th[data-campo]").forEach((th) => {
+  th.addEventListener("click", () => {
+    const campo = th.dataset.campo;
+    if (ordem.campo === campo) {
+      ordem.direcao = ordem.direcao === "asc" ? "desc" : "asc";
+    } else {
+      ordem = { campo: campo, direcao: "asc" };
+    }
+    renderizarTabela();
+  });
+});
+
 
 async function apagarGasto(id) {
   if (!confirm("Apagar este gasto?")) {

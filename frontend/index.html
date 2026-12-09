@@ -45,13 +45,23 @@
         <button type="submit">Adicionar</button>
       </form>
 
+      <div id="filtros">
+        <input type="search" id="busca" placeholder="Buscar na descrição...">
+        <select id="filtro-categoria">
+          <option value="">Todas as categorias</option>
+        </select>
+        <input type="month" id="filtro-mes">
+        <button type="button" id="btn-limpar">Limpar</button>
+      </div>
+      <p id="resumo-filtro"></p>
+
       <table id="tabela-gastos">
         <thead>
           <tr>
-            <th>Data</th>
-            <th>Descrição</th>
-            <th>Categoria</th>
-            <th>Valor</th>
+            <th data-campo="data">Data</th>
+            <th data-campo="descricao">Descrição</th>
+            <th data-campo="categoria">Categoria</th>
+            <th data-campo="valor">Valor</th>
             <th></th>
           </tr>
         </thead>
