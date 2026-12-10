@@ -14,12 +14,17 @@ const filtroCategoria = document.getElementById("filtro-categoria");
 const filtroMes = document.getElementById("filtro-mes");
 const btnLimpar = document.getElementById("btn-limpar");
 const resumoFiltro = document.getElementById("resumo-filtro");
+const metaValor = document.getElementById("meta-valor");
+const btnMeta = document.getElementById("btn-meta");
+const barraProgresso = document.getElementById("barra-progresso");
+const metaTexto = document.getElementById("meta-texto");
 
 let graficoCategoria = null;
 let graficoMensal = null;
 let temporizadorToast = null;
 let todosGastos = [];
 let ordem = { campo: "id", direcao: "desc" };
+let gastoDoMes = 0;
 
 
 function formatarReais(valor) {
@@ -40,6 +45,12 @@ function definirDataHoje() {
   const mes = String(hoje.getMonth() + 1).padStart(2, "0");
   const dia = String(hoje.getDate()).padStart(2, "0");
   document.getElementById("data").value = `${ano}-${mes}-${dia}`;
+}
+
+function mesAtual() {
+  const hoje = new Date();
+  const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+  return `${hoje.getFullYear()}-${mes}`;
 }
 
 function mostrarAviso(texto, tipo = "sucesso") {
@@ -220,11 +231,56 @@ form.addEventListener("submit", async (e) => {
 });
 
 
+function atualizarMeta() {
+  const meta = Number(localStorage.getItem("meta")) || 0;
+  metaValor.value = meta || "";
+
+  if (!meta) {
+    barraProgresso.style.width = "0%";
+    metaTexto.textContent = "Defina uma meta mensal para acompanhar seus gastos.";
+    return;
+  }
+
+  const percentual = (gastoDoMes / meta) * 100;
+  let cor = "var(--sucesso)";
+  let situacao = "Dentro da meta";
+
+  if (percentual >= 100) {
+    cor = "var(--perigo)";
+    situacao = "Meta ultrapassada";
+  } else if (percentual >= 70) {
+    cor = "var(--aviso)";
+    situacao = "Perto do limite";
+  }
+
+  barraProgresso.style.width = Math.min(percentual, 100) + "%";
+  barraProgresso.style.background = cor;
+  metaTexto.textContent =
+    `${Math.round(percentual)}% usado: ${formatarReais(gastoDoMes)} de ${formatarReais(meta)} (${situacao})`;
+}
+
+btnMeta.addEventListener("click", () => {
+  const valor = Number(metaValor.value);
+  if (valor > 0) {
+    localStorage.setItem("meta", valor);
+    mostrarAviso("Meta salva!");
+  } else {
+    localStorage.removeItem("meta");
+    mostrarAviso("Meta removida.");
+  }
+  atualizarMeta();
+});
+
+
 async function carregarResumo() {
   const resp = await fetch("/api/resumo");
   const resumo = await resp.json();
 
   cardTotal.textContent = "Total gasto: " + formatarReais(resumo.total);
+
+  const posicao = resumo.meses.labels.indexOf(mesAtual());
+  gastoDoMes = posicao >= 0 ? resumo.meses.valores[posicao] : 0;
+  atualizarMeta();
 
   const estilo = getComputedStyle(document.documentElement);
   Chart.defaults.color = estilo.getPropertyValue("--texto-suave").trim();

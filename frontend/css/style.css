@@ -10,6 +10,7 @@
   --borda: #334155;
   --primaria: #22D3EE;
   --sucesso: #34D399;
+  --aviso: #FBBF24;
   --perigo: #F87171;
   --texto: #E2E8F0;
   --texto-suave: #94A3B8;
@@ -23,6 +24,7 @@
   --borda: #CBD5E1;
   --primaria: #0E7490;
   --sucesso: #047857;
+  --aviso: #D97706;
   --perigo: #DC2626;
   --texto: #0F172A;
   --texto-suave: #475569;
@@ -276,6 +278,63 @@ tbody tr:hover {
   padding: 18px;
   font-size: 20px;
   font-weight: 700;
+}
+
+#card-meta {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.meta-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.meta-form {
+  display: flex;
+  gap: 8px;
+}
+
+.meta-form input {
+  width: 140px;
+}
+
+.meta-form button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: var(--primaria);
+  color: var(--texto-botao);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.barra {
+  height: 10px;
+  border-radius: 10px;
+  background: var(--borda);
+  overflow: hidden;
+}
+
+#barra-progresso {
+  height: 100%;
+  width: 0;
+  border-radius: 10px;
+  background: var(--sucesso);
+  transition: width 0.5s ease, background 0.3s;
+}
+
+#meta-texto {
+  font-size: 13px;
+  color: var(--texto-suave);
 }
 
 canvas {

@@ -71,6 +71,19 @@
 
     <section id="aba-graficos" hidden>
       <div id="card-total"></div>
+
+      <div id="card-meta">
+        <div class="meta-topo">
+          <strong>Meta do mês</strong>
+          <div class="meta-form">
+            <input type="number" id="meta-valor" min="0" step="0.01" placeholder="Ex.: 4000">
+            <button type="button" id="btn-meta">Salvar meta</button>
+          </div>
+        </div>
+        <div class="barra"><div id="barra-progresso"></div></div>
+        <p id="meta-texto"></p>
+      </div>
+
       <canvas id="grafico-categoria"></canvas>
       <canvas id="grafico-mensal"></canvas>
     </section>
