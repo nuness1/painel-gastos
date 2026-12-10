@@ -24,7 +24,7 @@ Painel web para registrar e acompanhar gastos pessoais. Os gastos são digitados
 
 1. Clone o repositório e entre na pasta:
 
-git clone https://github.com/SEU_USUARIO/painel-gastos.git
+git clone https://github.com/nuness1/painel-gastos.git
 cd painel-gastos
 
 2. Crie e ative o ambiente virtual:
